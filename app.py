@@ -66,7 +66,10 @@ else:
         cols[1].metric("損益", f"¥{metrics['損益']:,.0f}")
         cols[2].metric("取引回数", str(metrics["取引回数"]))
         cols[3].metric("最大DD", f"{metrics['最大DD(%)']:.2f}%")
-        st.metric("買い持ち比較", "¥{:,.0f}".format(metrics["買い持ち最終資産"]), "{:.2f}%".format(metrics["買い持ちリターン(%)"]))
+        if "買い持ち最終資産" in metrics and "買い持ちリターン(%)" in metrics:
+            st.metric("買い持ち比較", "¥{:,.0f}".format(metrics["買い持ち最終資産"]), "{:.2f}%".format(metrics["買い持ちリターン(%)"]))
+        else:
+            st.info("比較指標を読み込み中です。画面を再読み込みするか、アプリを再起動してください。")
         st.caption("戦略は終値でシグナル確定、翌営業日始値で仮想約定。期間末の保有株は最終終値で手仕舞い。買い持ちは初日の始値で購入し、最終終値で売却する比較値です。")
         st.json({k: ("∞" if v == float("inf") else v) for k, v in metrics.items()})
         if not curve.empty:
