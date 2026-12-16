@@ -57,6 +57,7 @@ else:
         st.subheader("銘柄スクリーニング")
         st.dataframe(screen_df, use_container_width=True, hide_index=True)
         st.download_button("候補一覧CSV", screen_df.to_csv(index=False).encode("utf-8-sig"), "project_x_screen.csv", "text/csv")
+        st.caption("データ最終日：" + str(max(df.index[-1] for df in data.values()).date()) + "｜日足データ。場中のリアルタイム判定ではありません。")
         st.subheader("スイング戦略バックテスト")
         chosen = st.selectbox("検証銘柄", list(data.keys()))
         metrics, curve, trades = backtest_swing(data[chosen], fee, slip)
@@ -65,6 +66,8 @@ else:
         cols[1].metric("損益", f"¥{metrics['損益']:,.0f}")
         cols[2].metric("取引回数", str(metrics["取引回数"]))
         cols[3].metric("最大DD", f"{metrics['最大DD(%)']:.2f}%")
+        st.metric("買い持ち比較", "¥{:,.0f}".format(metrics["買い持ち最終資産"]), "{:.2f}%".format(metrics["買い持ちリターン(%)"]))
+        st.caption("戦略は終値でシグナル確定、翌営業日始値で仮想約定。期間末の保有株は最終終値で手仕舞い。買い持ちは初日の始値で購入し、最終終値で売却する比較値です。")
         st.json(metrics)
         if not curve.empty:
             st.plotly_chart(px.line(curve, y="資産", title=f"{chosen} 仮想資産推移"), use_container_width=True)
